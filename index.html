@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D.SCENT LAB 預約表單</title>
+    <style>
+        /* * D.SCENT LAB - ULTIMATE BLACK MUJI STYLE
+         * Pure CSS Implementation
+         */
+        :root {
+            --bg-color: #09090b; /* Zinc 950 */
+            --text-main: #d4d4d8; /* Zinc 300 */
+            --text-muted: #71717a; /* Zinc 500 */
+            --border-color: #27272a; /* Zinc 800 */
+            --highlight: #ffffff;
+            --accent-glow: rgba(255, 255, 255, 0.05);
+            --font-main: "Helvetica Neue", Arial, "PingFang TC", "Heiti TC", "Microsoft JhengHei", sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        /* Typography Utilities */
+        .tracking-wide { letter-spacing: 0.2em; }
+        .font-light { font-weight: 300; }
+        .font-mono { font-family: var(--font-mono); }
+        .text-xs { font-size: 0.75rem; }
+        .text-sm { font-size: 0.875rem; }
+        .text-xl { font-size: 1.25rem; }
+        .text-white { color: var(--highlight); }
+        .text-muted { color: var(--text-muted); }
+        .uppercase { text-transform: uppercase; }
+
+        /* Container */
+        .container {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(9, 9, 11, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 100;
+            height: 80px;
+            display: flex;
+            align-items: center;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* Form Steps */
+        .step-container {
+            padding-top: 120px;
+            display: none;
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        .step-container.active {
+            display: block;
+        }
+
+        /* Step Indicator */
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 48px;
+        }
+
+        .step-bar {
+            height: 2px;
+            transition: all 0.5s ease;
+        }
+
+        .step-bar.active { width: 32px; background: var(--highlight); }
+        .step-bar.inactive { width: 16px; background: var(--border-color); }
+
+        /* Cards & Inputs */
+        .card-option {
+            display: block;
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            margin-bottom: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .card-option:hover {
+            border-color: #52525b;
+        }
+
+        .card-option.selected {
+            border-color: var(--highlight);
+            background: var(--accent-glow);
+        }
+
+        .input-group {
+            margin-bottom: 32px;
+            position: relative;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            transition: color 0.3s;
+        }
+
+        .input-field {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--highlight);
+            padding: 12px 0;
+            font-size: 16px;
+            border-radius: 0;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-field:focus {
+            border-color: var(--highlight);
+        }
+        
+        .input-group:focus-within .input-label {
+            color: var(--highlight);
+        }
+
+        /* Grid for Time Slots */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+        @media (max-width: 480px) {
+            .grid-4 { grid-template-columns: 1fr 1fr; }
+        }
+
+        .time-slot {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.3s;
+        }
+
+        .time-slot.selected {
+            background: var(--highlight);
+            color: var(--bg-color);
+            border-color: var(--highlight);
+        }
+
+        /* Buttons */
+        .btn-nav {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 12px;
+            letter-spacing: 0.2em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 16px 0;
+        }
+
+        .btn-nav:hover { color: var(--highlight); }
+
+        .btn-primary {
+            background: var(--highlight);
+            color: var(--bg-color);
+            border: none;
+            padding: 16px 32px;
+            font-size: 12px;
+            letter-spacing: 0.2em;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-primary:hover {
+            background: #e4e4e7;
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .nav-container {
+            margin-top: 64px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Icons (SVG) */
+        .icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.5; fill: none; }
+        
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Loading Overlay */
+        #loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(9,9,11,0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            flex-col;
+        }
+        
+        /* Success Screen */
+        #success-screen {
+            display: none;
+            height: 100vh;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* Radio hidden */
+        input[type="radio"] { display: none; }
+
+        /* Date Picker Dark Mode hack */
+        ::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            opacity: 0.5;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div>
+                <h1 class="text-white text-sm tracking-wide font-light">D.SCENT LAB</h1>
+                <p class="text-muted" style="font-size: 10px; letter-spacing: 0.3em; margin-top: 4px;">BODY & SOUL</p>
+            </div>
+            <div style="width: 6px; height: 6px; background: #27272a; border-radius: 50%;"></div>
+        </div>
+    </header>
+
+    <form id="bookingForm" class="container">
+        
+        <!-- STEP INDICATOR -->
+        <div class="step-container active" style="padding-bottom: 0;">
+            <div class="step-indicator" id="stepIndicator">
+                <!-- JS will inject steps here -->
+            </div>
+        </div>
+
+        <!-- STEP 1: COURSE SELECTION -->
+        <div id="step1" class="step-container active">
+            <div style="margin-bottom: 32px;">
+                <h2 class="text-xl text-white font-light tracking-wide mb-2">Select Course</h2>
+                <p class="text-muted text-sm tracking-wide">請選擇您的調理課程</p>
+            </div>
+
+            <div id="course-list">
+                <!-- 1. 芳療油推 -->
+                <label class="card-option" onclick="selectCourse(this, '芳療油推')">
+                    <input type="radio" name="course" value="芳療油推" required>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                        <span class="text-white border border-white rounded-full p-1" style="display:inline-flex; border-color: #3f3f46;">
+                            <!-- Icon Droplet -->
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M12 2.69l5.74 5.88a9.81 9.81 0 1 1-11.48 0L12 2.69z"></path></svg>
+                        </span>
+                        <span class="font-mono text-xs text-muted">90 mins</span>
+                    </div>
+                    <h3 class="text-white text-lg font-light tracking-wide mb-1">芳療油推</h3>
+                    <p class="text-muted text-xs mb-4">Aromatherapy Oil Massage</p>
+                    <p class="text-muted text-xs" style="line-height: 1.8;">深度肌肉放鬆，搭配特調精油，釋放累積的疲勞與壓力。</p>
+                </label>
+
+                <!-- 2. 熱振無痛經膜刀 -->
+                <label class="card-option" onclick="selectCourse(this, '熱振無痛經膜刀')">
+                    <input type="radio" name="course" value="熱振無痛經膜刀">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                        <span class="text-white border border-white rounded-full p-1" style="display:inline-flex; border-color: #3f3f46;">
+                            <!-- Icon Activity -->
+                            <svg class="icon" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                        </span>
+                        <span class="font-mono text-xs text-muted">60 mins</span>
+                    </div>
+                    <h3 class="text-white text-lg font-light tracking-wide mb-1">熱振無痛經膜刀</h3>
+                    <p class="text-muted text-xs mb-4">Thermal Fascia Release</p>
+                    <p class="text-muted text-xs" style="line-height: 1.8;">結合溫熱與高頻振動，無痛解開筋膜沾黏，改善活動度。</p>
+                </label>
+
+                <!-- 3. 身體鬆動 -->
+                <label class="card-option" onclick="selectCourse(this, '身體鬆動')">
+                    <input type="radio" name="course" value="身體鬆動">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                        <span class="text-white border border-white rounded-full p-1" style="display:inline-flex; border-color: #3f3f46;">
+                            <!-- Icon User -->
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        </span>
+                        <span class="font-mono text-xs text-muted">60 mins</span>
+                    </div>
+                    <h3 class="text-white text-lg font-light tracking-wide mb-1">身體鬆動</h3>
+                    <p class="text-muted text-xs mb-4">Body Mobilization</p>
+                    <p class="text-muted text-xs" style="line-height: 1.8;">結構平衡調整，恢復關節活動空間，找回身體的輕盈感。</p>
+                </label>
+            </div>
+        </div>
+
+        <!-- STEP 2: DATE & TIME -->
+        <div id="step2" class="step-container">
+            <div style="margin-bottom: 32px;">
+                <h2 class="text-xl text-white font-light tracking-wide mb-2">Date & Time</h2>
+                <p class="text-muted text-sm tracking-wide">預約您的專屬時段</p>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">SELECT DATE</label>
+                <input type="date" id="dateInput" name="date" class="input-field font-mono" required>
+            </div>
+
+            <div class="input-group" style="margin-top: 40px;">
+                <label class="input-label">SELECT TIME</label>
+                <input type="hidden" name="time" id="timeInput" required>
+                <div class="grid-4" id="timeSlots">
+                    <!-- JS generated -->
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 3: DETAILS -->
+        <div id="step3" class="step-container">
+            <div style="margin-bottom: 32px;">
+                <h2 class="text-xl text-white font-light tracking-wide mb-2">Personal Details</h2>
+                <p class="text-muted text-sm tracking-wide">請填寫聯繫與身體狀況</p>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">FULL NAME *</label>
+                <input type="text" name="name" class="input-field" placeholder="您的姓名" required>
+            </div>
+
+            <div class="grid-2">
+                <div class="input-group">
+                    <label class="input-label">PHONE *</label>
+                    <input type="tel" name="phone" class="input-field font-mono" placeholder="09xx-xxx-xxx" required>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">LINE ID *</label>
+                    <input type="text" name="lineId" class="input-field" placeholder="ID" required>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">GENDER *</label>
+                <div class="grid-2" style="margin-top: 10px;">
+                    <label class="time-slot" onclick="selectGender(this, '女')">女 Female
+                        <input type="radio" name="gender" value="女">
+                    </label>
+                    <label class="time-slot" onclick="selectGender(this, '男')">男 Male
+                        <input type="radio" name="gender" value="男">
+                    </label>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">HEALTH CONDITION (Optional)</label>
+                <input type="text" name="health" class="input-field" placeholder="懷孕 / 舊傷 / 過敏 / 手術史">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">NOTES / FOCUS AREAS</label>
+                <textarea name="notes" class="input-field" rows="3" style="resize: none;" placeholder="例如：肩頸特別痠痛，需要加強"></textarea>
+            </div>
+
+            <!-- Summary -->
+            <div style="border-top: 1px solid var(--border-color); padding-top: 24px; margin-top: 32px;">
+                <p class="text-xs tracking-wide text-muted uppercase mb-4">Booking Summary</p>
+                <div class="font-mono text-sm text-white" style="line-height: 2;">
+                    <div style="display:flex; justify-content:space-between;"><span class="text-muted">COURSE</span> <span id="summary-course">--</span></div>
+                    <div style="display:flex; justify-content:space-between;"><span class="text-muted">DATE</span> <span id="summary-date">--</span></div>
+                    <div style="display:flex; justify-content:space-between;"><span class="text-muted">TIME</span> <span id="summary-time">--</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-container" id="navBtns">
+            <button type="button" class="btn-nav" id="prevBtn" onclick="changeStep(-1)" style="visibility: hidden;">
+                <svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                BACK
+            </button>
+            
+            <button type="button" class="btn-primary" id="nextBtn" onclick="changeStep(1)">
+                NEXT STEP
+                <svg class="icon" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            
+            <button type="submit" class="btn-primary" id="submitBtn" style="display: none;">
+                CONFIRM BOOKING
+                <svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+        </div>
+
+    </form>
+
+    <!-- Success Screen -->
+    <div id="success-screen">
+        <div class="container" style="max-width: 400px;">
+            <div style="width: 64px; height: 64px; border: 1px solid #3f3f46; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;">
+                <svg class="icon" style="width: 32px; height: 32px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <h2 class="text-xl text-white tracking-wide font-light mb-4">RESERVED</h2>
+            <p class="text-muted text-sm mb-8">您的預約已送出。<br>我們將儘快透過 LINE 與您確認。</p>
+            <button onclick="window.location.reload()" class="btn-nav" style="margin: 0 auto; border-bottom: 1px solid transparent; padding: 4px 0;">RETURN HOME</button>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+        <p class="text-white text-xs tracking-wide animate-pulse">PROCESSING...</p>
+    </div>
+
+    <script>
+        // CONFIGURATION
+        // 重要：已更新為您的新部署網址
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzCWZC3F3YSimGx4XwtavbXZui5rqmx9OiSJgPWXV_R10a7Fu3zXc8_4kqCcmU-9SAM/exec';
+
+        // State
+        let currentStep = 1;
+        const totalSteps = 3;
+        const formData = {
+            course: '',
+            date: '',
+            time: '',
+            gender: ''
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderStepIndicator();
+            initTimeSlots();
+            
+            // Set min date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('dateInput').setAttribute('min', today);
+        });
+
+        // Time Slots
+        const timeSlots = ['11:00', '13:00', '15:00', '17:00', '19:00', '20:30'];
+        function initTimeSlots() {
+            const container = document.getElementById('timeSlots');
+            timeSlots.forEach(time => {
+                const div = document.createElement('div');
+                div.className = 'time-slot';
+                div.textContent = time;
+                div.onclick = () => selectTime(div, time);
+                container.appendChild(div);
+            });
+        }
+
+        // Selection Handlers
+        function selectCourse(el, value) {
+            document.querySelectorAll('#course-list .card-option').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            el.querySelector('input').checked = true;
+            formData.course = value;
+            updateSummary();
+        }
+
+        function selectTime(el, value) {
+            document.querySelectorAll('.time-slot').forEach(t => t.classList.remove('selected'));
+            // Remove 'selected' from gender slots to avoid conflict selector logic if generalized, 
+            // but here we target .time-slot inside #timeSlots ideally. 
+            // The gender slots also use .time-slot class for styling reuse.
+            // Let's scope it to #timeSlots children
+            document.getElementById('timeSlots').querySelectorAll('.time-slot').forEach(t => t.classList.remove('selected'));
+            
+            el.classList.add('selected');
+            document.getElementById('timeInput').value = value;
+            formData.time = value;
+            updateSummary();
+        }
+
+        function selectGender(el, value) {
+            // Find sibling labels
+            const container = el.parentElement;
+            container.querySelectorAll('.time-slot').forEach(t => t.classList.remove('selected'));
+            el.classList.add('selected');
+            el.querySelector('input').checked = true;
+            formData.gender = value;
+        }
+
+        function updateSummary() {
+            document.getElementById('summary-course').textContent = formData.course || '--';
+            document.getElementById('summary-time').textContent = formData.time || '--';
+            
+            const dateVal = document.getElementById('dateInput').value;
+            document.getElementById('summary-date').textContent = dateVal || '--';
+        }
+
+        // Listen for date change
+        document.getElementById('dateInput').addEventListener('change', updateSummary);
+
+        // Navigation
+        function renderStepIndicator() {
+            const container = document.getElementById('stepIndicator');
+            container.innerHTML = '';
+            for(let i=1; i<=totalSteps; i++) {
+                const bar = document.createElement('div');
+                bar.className = `step-bar ${i <= currentStep ? 'active' : 'inactive'}`;
+                container.appendChild(bar);
+            }
+            
+            // Add text counter
+            const counter = document.createElement('span');
+            counter.className = 'text-xs font-mono text-muted tracking-wide';
+            counter.style.marginLeft = '12px';
+            counter.innerText = `0${currentStep} / 0${totalSteps}`;
+            container.appendChild(counter);
+        }
+
+        window.changeStep = function(direction) {
+            // Validation
+            if (direction === 1) {
+                if (currentStep === 1 && !formData.course) {
+                    alert('請選擇課程');
+                    return;
+                }
+                if (currentStep === 2) {
+                    const date = document.getElementById('dateInput').value;
+                    if (!date || !formData.time) {
+                        alert('請選擇日期與時間');
+                        return;
+                    }
+                }
+            }
+
+            const newStep = currentStep + direction;
+            if (newStep < 1 || newStep > totalSteps) return;
+
+            // Hide current
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            
+            // Show new
+            currentStep = newStep;
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            
+            // Update UI
+            renderStepIndicator();
+            updateButtons();
+            
+            // Scroll top
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function updateButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+
+            prevBtn.style.visibility = currentStep === 1 ? 'hidden' : 'visible';
+            
+            if (currentStep === totalSteps) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'flex';
+            } else {
+                nextBtn.style.display = 'flex';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        // Form Submission
+        const form = document.getElementById('bookingForm');
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Check GOOGLE_SCRIPT_URL
+            if (GOOGLE_SCRIPT_URL.includes('PASTE_YOUR')) {
+                alert('請先設定 Google Script URL！(詳見程式碼說明)');
+                return;
+            }
+
+            const loading = document.getElementById('loading-overlay');
+            loading.style.display = 'flex';
+
+            const data = new FormData(form);
+            
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                body: data,
+                mode: 'no-cors' // Important for Google Apps Script
+            })
+            .then(() => {
+                // Since no-cors returns opaque response, we assume success if no network error
+                loading.style.display = 'none';
+                form.style.display = 'none';
+                document.getElementById('success-screen').style.display = 'flex';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                loading.style.display = 'none';
+                alert('預約送出失敗，請稍後再試或直接聯繫我們。');
+            });
+        });
+
+    </script>
+</body>
+</html>
